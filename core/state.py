@@ -1,15 +1,15 @@
-from typing import TypedDict, Optional, List, Any
+from typing import TypedDict, Optional, List
 from datetime import datetime
 
 class BaseState(TypedDict):
-    ps_id: str                     # "PS-01", "PS-02" etc
-    status: str                    # "running", "completed", "error", "flagged"
-    input_data: dict               # raw input payload from n8n
-    steps_completed: List[str]     # list of completed step names
-    errors: List[str]              # any errors encountered
-    flags: List[str]               # human review flags
-    output: dict                   # final output sent back to n8n
-    timestamp: str                 # ISO timestamp
+    ps_id: str
+    status: str           # "running" | "completed" | "error" | "flagged"
+    input_data: dict
+    steps_completed: List[str]
+    errors: List[str]
+    flags: List[str]
+    output: dict
+    timestamp: str
 
 class OnboardingState(BaseState):
     brand_name: str
@@ -45,15 +45,8 @@ class ApprovalState(BaseState):
     client_contact: str
     preferred_channel: str
     response_sla_hours: int
-    approval_status: str           # pending, approved, revision_requested, rejected, escalated
+    approval_status: str   # pending | approved | revision_requested | escalated
     follow_up_count: int
     revision_notes: Optional[str]
     version_number: int
-    max_loops: int
-
-class ReportingState(BaseState):
-    client_list: List[str]
-    reporting_month: str
-    reports_generated: List[str]
-    reports_failed: List[str]
-    anomaly_flags: List[str]
+    max_loops: int         # guard against infinite loop — escalate if >= 5

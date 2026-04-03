@@ -1,26 +1,33 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from pydantic import BaseModel
-from typing import Any
-import uvicorn
 from datetime import datetime
-
+import uvicorn
 from core.runner import run_agent
-from core.logger import get_logger
 
-app = FastAPI(title="Scrollhouse Agent API", version="1.0")
-logger = get_logger()
+app = FastAPI(
+    title="Scrollhouse Agentic AI",
+    description="3 production-ready agents automating Scrollhouse's broken operations",
+    version="1.0.0"
+)
 
 class AgentRequest(BaseModel):
     data: dict
 
-@app.get("/")
-def health_check():
-    return {"status": "running", "agents": ["ps01", "ps02", "ps03", "ps04"]}
+@app.get("/", tags=["Health"])
+def health():
+    return {
+        "status": "running",
+        "agents": {
+            "PS-01": "Client Onboarding — /ps01",
+            "PS-02": "Brief Pipeline — /ps02",
+            "PS-03": "Approval Loop — /ps03",
+            "PS-04": "Reporting (stub) — /ps04"
+        }
+    }
 
-@app.post("/ps01")
+@app.post("/ps01", tags=["PS-01 Client Onboarding"])
 def run_ps01(request: AgentRequest):
     from agents.ps01_onboarding import build_ps01_graph
-    from core.state import OnboardingState
     graph = build_ps01_graph()
     initial_state = {
         "ps_id": "PS-01",
@@ -39,7 +46,7 @@ def run_ps01(request: AgentRequest):
     }
     return run_agent(graph, initial_state, "PS-01")
 
-@app.post("/ps02")
+@app.post("/ps02", tags=["PS-02 Brief Pipeline"])
 def run_ps02(request: AgentRequest):
     from agents.ps02_brief_pipeline import build_ps02_graph
     graph = build_ps02_graph()
@@ -61,7 +68,7 @@ def run_ps02(request: AgentRequest):
     }
     return run_agent(graph, initial_state, "PS-02")
 
-@app.post("/ps03")
+@app.post("/ps03", tags=["PS-03 Approval Loop"])
 def run_ps03(request: AgentRequest):
     from agents.ps03_approval_loop import build_ps03_graph
     graph = build_ps03_graph()
@@ -83,7 +90,7 @@ def run_ps03(request: AgentRequest):
     }
     return run_agent(graph, initial_state, "PS-03")
 
-@app.post("/ps04")
+@app.post("/ps04", tags=["PS-04 Reporting (Stub)"])
 def run_ps04(request: AgentRequest):
     from agents.ps04_reporting import ps04_reporting_agent
     return ps04_reporting_agent(request.data)
